@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rocketseat - React JS - Componentes</title>
+  </head>
+
+  <body>
+    <div id="root"></div>
+
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+
+    <script type="text/babel">
+      function Button({
+        variant = "primary",
+        size = "sm",
+        className,
+        children,
+        ...props
+      }) {
+        const buttonVariants = {
+          default: "bg-gray-500 hover:bg-gray-600",
+          primary: "bg-purple-500 hover:bg-purple-600",
+          ghost: "bg-purple-800 opacity-40",
+        };
+
+        const sizes = {
+          sm: "px-3 py-2",
+          md: "px-5 py-4",
+          lg: "px-7 py-6",
+          xg: "px-9 py-8",
+        };
+
+        return (
+          <button
+            className={`
+              rounded-md text-white 
+              ${ (variant == "ghost") ? 'hover:cursor-not-allowed' : 'hover:cursor-pointer'} 
+              ${buttonVariants[variant]}
+              ${sizes[size]}
+            `}
+            {...props}
+          >
+            {children}
+          </button>
+        );
+      }
+
+      function App() {
+        return (
+          <main className="flex gap-2 p-3 bg-gray-950">
+            <Button>Me clique</Button>
+            <Button variant="default" title="Botão padrão">
+              Não me clique
+            </Button>
+            <Button variant="ghost">Fantasma</Button>
+          </main>
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+    </script>
+  </body>
+</html>
