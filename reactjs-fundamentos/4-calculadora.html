@@ -166,9 +166,27 @@
           { input: "=", className: "h-16 w-16 bg-[#7f45e2]" },
         ],
       ];
+
+      const CalculatorContext = React.createContext();
+
+      function CalculatorProvider({ children }) {
+        const [history, setHistory] = React.useState([]);
+
+        function updateHistory(operation, result) {
+          setHistory((prev) => [...prev, `${operation} = ${result}`]);
+        }
+
+        return (
+          <CalculatorContext.Provider value={{ history, updateHistory }}>
+            {children}
+          </CalculatorContext.Provider>
+        );
+      }
+
       function Calculator() {
         const [operation, setOperation] = React.useState("");
         const [result, setResult] = React.useState("");
+        const { updateHistory } = React.useContext(CalculatorContext);
 
         function handleInputClick(input) {
           if (input === "C") {
@@ -186,6 +204,7 @@
           if (input === "=") {
             const operationResult = eval(operation);
             setResult(operationResult);
+            updateHistory(operation, operationResult);
             return;
           }
 
@@ -233,17 +252,27 @@
       }
 
       function OperationHistory() {
+        const { history } = React.useContext(CalculatorContext);
+
         return (
           <Card className="px-8 py-10 w-full">
             <Text as="h1" variant="heading" className="mb-4">
               Histórico de Operações
             </Text>
 
-            <ul>
-              <Text as="li">1 + 1 = 2</Text>
-              <Text as="li">2 + 3 + 1 = 6</Text>
-              <Text as="li">3 + 2 = 5</Text>
-            </ul>
+            {history.length > 0 ? (
+              <ul>
+                {history.map((item, index) => (
+                  <Text as="li" key={`item-${index}`}>
+                    {item}
+                  </Text>
+                ))}
+              </ul>
+            ) : (
+              <Text variant="muted" as="p">
+                Nenhuma operação recente
+              </Text>
+            )}
           </Card>
         );
       }
@@ -251,14 +280,16 @@
       function App() {
         return (
           <main
-            className="py-28 px-4 sm:px-20 lg:px-60 xl:px-80
+            className="py-28 px-4 sm:px-20
           flex flex-col sm:flex-row
           items-center sm:items-stretch
           gap-3
           "
           >
-            <Calculator />
-            <OperationHistory />
+            <CalculatorProvider>
+              <Calculator />
+              <OperationHistory />
+            </CalculatorProvider>
           </main>
         );
       }
