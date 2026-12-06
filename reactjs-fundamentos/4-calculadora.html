@@ -171,9 +171,24 @@
 
       function CalculatorProvider({ children }) {
         const [history, setHistory] = React.useState([]);
+        const historyStorageKey = "history";
+
+        React.useEffect(() => {
+          const savedHistory = localStorage.getItem(historyStorageKey);
+          setHistory(JSON.parse(savedHistory || "[]"));
+        }, []);
 
         function updateHistory(operation, result) {
-          setHistory((prev) => [...prev, `${operation} = ${result}`]);
+          setHistory((prev) => {
+            const updatedHistory = [...prev, `${operation} = ${result}`];
+
+            localStorage.setItem(
+              historyStorageKey,
+              JSON.stringify(updatedHistory),
+            );
+
+            return updatedHistory;
+          });
         }
 
         return (
